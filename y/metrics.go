@@ -10,7 +10,9 @@ import (
 )
 
 const (
-	BADGER_METRIC_PREFIX = "badger_"
+	// A consumer can link both this fork and upstream Badger. expvar names
+	// are process-global, so keep the fork registrations separate.
+	BADGER_METRIC_PREFIX = "feedme_badger_"
 )
 
 var (

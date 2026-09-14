@@ -25,7 +25,7 @@ func TestProtosRegenerate(t *testing.T) {
 	err := Exec("./gen.sh")
 	require.NoError(t, err, "Got error while regenerating protos: %v\n", err)
 
-	generatedProtos := "badgerpb4.pb.go"
+	generatedProtos := "feedme_badgerpb4.pb.go"
 	err = Exec("git", "diff", "--quiet", "--", generatedProtos)
-	require.NoError(t, err, "badgerpb4.pb.go changed after regenerating")
+	require.NoError(t, err, "feedme_badgerpb4.pb.go changed after regenerating")
 }

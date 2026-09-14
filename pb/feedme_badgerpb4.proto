@@ -6,7 +6,9 @@
 // Use protos/gen.sh to generate .pb.go files.
 syntax = "proto3";
 
-package badgerpb4;
+// File and protobuf package names are process-global registry keys.
+// Isolate this fork while retaining all field numbers and wire types.
+package feedme_badgerpb4;
 
 option go_package = "github.com/feedmepos/badger/v4/pb";
 
