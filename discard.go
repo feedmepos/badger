@@ -12,8 +12,8 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/dgraph-io/badger/v4/y"
-	"github.com/dgraph-io/ristretto/v2/z"
+	"github.com/feedmepos/badger/v4/y"
+	"github.com/feedmepos/ristretto/v2/z"
 )
 
 // discardStats keeps track of the amount of data that could be discarded for

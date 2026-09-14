@@ -22,10 +22,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/dgraph-io/badger/v4/pb"
-	"github.com/dgraph-io/badger/v4/skl"
-	"github.com/dgraph-io/badger/v4/y"
-	"github.com/dgraph-io/ristretto/v2/z"
+	"github.com/feedmepos/badger/v4/pb"
+	"github.com/feedmepos/badger/v4/skl"
+	"github.com/feedmepos/badger/v4/y"
+	"github.com/feedmepos/ristretto/v2/z"
 )
 
 // memTable structure stores a skiplist and a corresponding WAL. Writes to memTable are written

@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dgraph-io/badger/v4/pb"
-	"github.com/dgraph-io/badger/v4/y"
+	"github.com/feedmepos/badger/v4/pb"
+	"github.com/feedmepos/badger/v4/y"
 )
 
 type node struct {
@@ -121,7 +121,7 @@ func (t *Trie) fix(m pb.Match, id uint64, op int) error {
 
 	ignore, err := parseIgnoreBytes(m.IgnoreBytes)
 	if err != nil {
-		return fmt.Errorf( "while parsing ignore bytes: %s: %w", m.IgnoreBytes,err)
+		return fmt.Errorf("while parsing ignore bytes: %s: %w", m.IgnoreBytes, err)
 	}
 	for len(ignore) < len(m.Prefix) {
 		ignore = append(ignore, false)

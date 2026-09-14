@@ -13,10 +13,10 @@ import (
 	"github.com/dustin/go-humanize"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/dgraph-io/badger/v4/pb"
-	"github.com/dgraph-io/badger/v4/table"
-	"github.com/dgraph-io/badger/v4/y"
-	"github.com/dgraph-io/ristretto/v2/z"
+	"github.com/feedmepos/badger/v4/pb"
+	"github.com/feedmepos/badger/v4/table"
+	"github.com/feedmepos/badger/v4/y"
+	"github.com/feedmepos/ristretto/v2/z"
 )
 
 // StreamWriter is used to write data coming from multiple streams. The streams must not have any

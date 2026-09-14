@@ -23,10 +23,10 @@ import (
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/dgraph-io/badger/v4"
-	"github.com/dgraph-io/badger/v4/pb"
-	"github.com/dgraph-io/badger/v4/y"
-	"github.com/dgraph-io/ristretto/v2/z"
+	"github.com/feedmepos/badger/v4"
+	"github.com/feedmepos/badger/v4/pb"
+	"github.com/feedmepos/badger/v4/y"
+	"github.com/feedmepos/ristretto/v2/z"
 )
 
 var testCmd = &cobra.Command{

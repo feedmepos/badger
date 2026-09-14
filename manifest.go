@@ -20,9 +20,9 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"github.com/dgraph-io/badger/v4/options"
-	"github.com/dgraph-io/badger/v4/pb"
-	"github.com/dgraph-io/badger/v4/y"
+	"github.com/feedmepos/badger/v4/options"
+	"github.com/feedmepos/badger/v4/pb"
+	"github.com/feedmepos/badger/v4/y"
 )
 
 // Manifest represents the contents of the MANIFEST file in a Badger store.

@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dgraph-io/badger/v4/table"
-	"github.com/dgraph-io/badger/v4/y"
-	"github.com/dgraph-io/ristretto/v2/z"
+	"github.com/feedmepos/badger/v4/table"
+	"github.com/feedmepos/badger/v4/y"
+	"github.com/feedmepos/ristretto/v2/z"
 )
 
 type prefetchStatus uint8

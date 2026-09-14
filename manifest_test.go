@@ -17,10 +17,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dgraph-io/badger/v4/options"
-	"github.com/dgraph-io/badger/v4/pb"
-	"github.com/dgraph-io/badger/v4/table"
-	"github.com/dgraph-io/badger/v4/y"
+	"github.com/feedmepos/badger/v4/options"
+	"github.com/feedmepos/badger/v4/pb"
+	"github.com/feedmepos/badger/v4/table"
+	"github.com/feedmepos/badger/v4/y"
 )
 
 func TestManifestBasic(t *testing.T) {
@@ -204,7 +204,7 @@ func TestManifestRewrite(t *testing.T) {
 		require.NoError(t, db.Close())
 		removeDir(dir)
 	}()
-	
+
 	deletionsThreshold := 10
 
 	mf, m, err := helpOpenOrCreateManifestFile(dir, false, 0, deletionsThreshold, db.opt)

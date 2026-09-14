@@ -10,7 +10,7 @@ import (
 	"context"
 	"sync/atomic"
 
-	"github.com/dgraph-io/ristretto/v2/z"
+	"github.com/feedmepos/ristretto/v2/z"
 )
 
 type uint64Heap []uint64
