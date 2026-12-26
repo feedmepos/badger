@@ -159,11 +159,22 @@ func (t *Table) DecrRef() error {
 		for i := 0; i < t.offsetsLength(); i++ {
 			t.opt.BlockCache.Del(t.blockCacheKey(i))
 		}
+		t._index = nil // It points into the file's mapping, which Delete removes.
 		if err := t.Delete(); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// Close unmaps and closes the file, without deleting it. The table cannot be used after this.
+func (t *Table) Close(maxSz int64) error {
+	if t.Fd != nil {
+		// It points into the file's mapping. The Go heap can grow into that address range once it is
+		// unmapped, and the garbage collector does not accept a pointer into it.
+		t._index = nil
+	}
+	return t.MmapFile.Close(maxSz)
 }
 
 // BlockEvictHandler is used to reuse the byte slice stored in the block on cache eviction.
