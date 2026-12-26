@@ -87,7 +87,7 @@ func TestTableIndex(t *testing.T) {
 			opt := tt.opts
 			builder := NewTableBuilder(opt)
 			defer builder.Close()
-			filename := fmt.Sprintf("%s%c%d.sst", os.TempDir(), os.PathSeparator, rand.Uint32())
+			filename := newTableFilename(t)
 
 			blockFirstKeys := make([][]byte, 0)
 			blockCount := 0
