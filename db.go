@@ -697,9 +697,16 @@ func (db *DB) Sync() error {
 	                    :: of data and then the machine shuts down or the disk failure happens,
 						:: this will result in partial writes. [[This case needs verification]]
 	*/
-	db.lock.RLock()
-	memtableSyncError := db.mt.SyncWAL()
-	db.lock.RUnlock()
+	// Hold references to the memtables rather than db.lock, which every read and
+	// write needs: the disk can take long. Memtables waiting to be flushed are
+	// included, oldest first. Otherwise a power cut could lose their last writes
+	// and keep later ones.
+	tables, release := db.getMemTables()
+	defer release()
+	var memtableSyncError error
+	for i := len(tables) - 1; i >= 0; i-- {
+		memtableSyncError = y.CombineErrors(memtableSyncError, tables[i].SyncWAL())
+	}
 
 	vLogSyncError := db.vlog.sync()
 	return y.CombineErrors(memtableSyncError, vLogSyncError)

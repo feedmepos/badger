@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 	"unsafe"
 
 	"github.com/stretchr/testify/require"
@@ -49,7 +50,9 @@ func TestPowerCut(t *testing.T) {
 	require.NotEmpty(t, tables)
 
 	put("synced")
+	start := time.Now()
 	require.NoError(t, db.Sync())
+	t.Logf("Sync took %v", time.Since(start))
 
 	copied := t.TempDir()
 	copyValidData(t, dir, copied)
@@ -76,6 +79,29 @@ func TestPowerCut(t *testing.T) {
 			return nil
 		}))
 	}
+}
+
+func TestSyncCoversMemtablesWaitingToBeFlushed(t *testing.T) {
+	dir, err := os.MkdirTemp("", "badger-sync")
+	require.NoError(t, err)
+	defer removeDir(dir)
+	db, err := Open(getTestOptions(dir))
+	require.NoError(t, err)
+	defer func() { require.NoError(t, db.Close()) }()
+
+	txnSet(t, db, []byte("key"), []byte("value"), 0)
+	// Replace the memtable as ensureRoomForWrite does, with a flusher that has
+	// not come to it yet.
+	db.lock.Lock()
+	waiting := db.mt
+	db.imm = append(db.imm, waiting)
+	db.mt, err = db.newMemTable()
+	db.lock.Unlock()
+	require.NoError(t, err)
+
+	require.NoError(t, db.Sync())
+	require.NotZero(t, validDataLength(t, waiting.wal.path))
+	db.flushChan <- waiting
 }
 
 // copyValidData copies the files in src to dst with only the data NTFS has been

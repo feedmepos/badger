@@ -18,5 +18,5 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test -count=1 -v -run "^TestPowerCut$" .
+      - run: go test -count=1 -v -run "^Test(PowerCut|Sync.*)$" .
       - run: go test -count=1 ./table
