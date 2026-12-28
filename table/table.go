@@ -255,8 +255,11 @@ func CreateTable(fname string, builder *Builder) (*Table, error) {
 
 	written := bd.Copy(mf.Data)
 	y.AssertTrue(written == len(mf.Data))
-	if err := z.Msync(mf.Data); err != nil {
-		return nil, y.Wrapf(err, "while calling msync on %s", fname)
+	// The table must be on the disk before the MANIFEST lists it, and before the
+	// tables or the WAL it replaces are deleted. Msync does not wait for the disk
+	// on Windows.
+	if err := mf.Sync(); err != nil {
+		return nil, y.Wrapf(err, "while syncing %s", fname)
 	}
 	return OpenTable(mf, *builder.opts)
 }
