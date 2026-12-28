@@ -96,6 +96,12 @@ type DB struct {
 	// Initialized via openMemTables.
 	nextMemFid int
 
+	// Sync shares syncLock while it holds references to memtables. DropAll and
+	// DropPrefix take it, before lock: a reference keeps the WAL of a dropped
+	// memtable on the disk, and opening the database after a crash would replay
+	// it.
+	syncLock sync.RWMutex
+
 	opt       Options
 	manifest  *manifestFile
 	lc        *levelsController
@@ -697,12 +703,26 @@ func (db *DB) Sync() error {
 	                    :: of data and then the machine shuts down or the disk failure happens,
 						:: this will result in partial writes. [[This case needs verification]]
 	*/
-	db.lock.RLock()
-	memtableSyncError := db.mt.SyncWAL()
-	db.lock.RUnlock()
-
+	memtableSyncError := db.syncMemTables()
 	vLogSyncError := db.vlog.sync()
 	return y.CombineErrors(memtableSyncError, vLogSyncError)
+}
+
+// syncMemTables syncs the WALs of the active memtable and of those waiting to be
+// flushed, oldest first. Without the waiting ones, a power cut could lose their
+// last writes and keep later ones.
+func (db *DB) syncMemTables() error {
+	db.syncLock.RLock()
+	defer db.syncLock.RUnlock()
+	// Hold references to the memtables rather than db.lock, which every read and
+	// write needs: the disk can take long.
+	tables, release := db.getMemTables()
+	defer release()
+	var err error
+	for i := len(tables) - 1; i >= 0; i-- {
+		err = y.CombineErrors(err, tables[i].SyncWAL())
+	}
+	return err
 }
 
 // getMemtables returns the current memtables and get references.
@@ -1708,6 +1728,8 @@ func (db *DB) dropAll() (func(), error) {
 		f()
 	}
 	// Block all foreign interactions with memory tables.
+	db.syncLock.Lock()
+	defer db.syncLock.Unlock()
 	db.lock.Lock()
 	defer db.lock.Unlock()
 
@@ -1772,6 +1794,8 @@ func (db *DB) DropPrefix(prefixes ...[]byte) error {
 		return nil
 	}
 	// Block all foreign interactions with memory tables.
+	db.syncLock.Lock()
+	defer db.syncLock.Unlock()
 	db.lock.Lock()
 	defer db.lock.Unlock()
 

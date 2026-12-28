@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
 - chore(deps): Remove dependency on github.com/pkg/errors (#2184)
 - chore(deps): Migrate from OpenCensus to OpenTelemetry (#2169)
+- fix(table): write a new table to disk before the MANIFEST lists it, on Windows too. A power cut
+  could leave a listed table full of zeros, and the database then panicked on every open
+  (ITS-003475)
+- fix(db): `DB.Sync` includes memtables that wait to be flushed, and no longer blocks reads and
+  writes while the disk is busy (ITS-003475)
 
 ## [4.5.1] - 2025-01-21
 
