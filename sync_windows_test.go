@@ -32,8 +32,10 @@ func TestPowerCut(t *testing.T) {
 	require.NoError(t, err)
 	defer removeDir(dir)
 
-	// goodb's configuration: the default, SyncWrites off.
-	db, err := Open(getTestOptions(dir))
+	// SyncWrites is off, as in goodb. The logs are smaller than by default, as
+	// copyValidData reads and writes all of their preallocated size.
+	opt := getTestOptions(dir).WithMemTableSize(8 << 20).WithValueLogFileSize(8 << 20)
+	db, err := Open(opt)
 	require.NoError(t, err)
 	defer func() { require.NoError(t, db.Close()) }()
 
@@ -65,7 +67,7 @@ func TestPowerCut(t *testing.T) {
 		require.Less(t, zeros, len(data), "%s never reached the disk", name)
 	}
 
-	after, err := Open(getTestOptions(copied))
+	after, err := Open(opt.WithDir(copied).WithValueDir(copied))
 	require.NoError(t, err)
 	defer func() { require.NoError(t, after.Close()) }()
 	require.NoError(t, after.VerifyChecksum())
@@ -97,11 +99,14 @@ func TestSyncCoversMemtablesWaitingToBeFlushed(t *testing.T) {
 	db.imm = append(db.imm, waiting)
 	db.mt, err = db.newMemTable()
 	db.lock.Unlock()
+	// Close only flushes what is in flushChan. Without this, a failure below
+	// would leave the WAL mapped, and Windows would not remove the directory.
+	defer func() { db.flushChan <- waiting }()
 	require.NoError(t, err)
 
 	require.NoError(t, db.Sync())
-	require.NotZero(t, validDataLength(t, waiting.wal.path))
-	db.flushChan <- waiting
+	// All of the WAL, not only its first pages.
+	require.GreaterOrEqual(t, validDataLength(t, waiting.wal.path), int64(waiting.wal.writeAt))
 }
 
 // copyValidData copies the files in src to dst with only the data NTFS has been
