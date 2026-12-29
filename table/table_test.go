@@ -660,6 +660,7 @@ func TestTableBigValues(t *testing.T) {
 	defer func() { require.NoError(t, tbl.DecrRef()) }()
 
 	itr := tbl.NewIterator(0)
+	defer itr.Close()
 	require.True(t, itr.Valid())
 
 	count := 0
@@ -904,5 +905,6 @@ func TestMaxVersion(t *testing.T) {
 	}
 	table, err := CreateTable(filename, b)
 	require.NoError(t, err)
+	defer func() { require.NoError(t, table.DecrRef()) }()
 	require.Equal(t, N, int(table.MaxVersion()))
 }
