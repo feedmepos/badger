@@ -7,8 +7,8 @@ github.com/dgryski/go-farm v0.0.0-20240924180020-3414d57e47da h1:aIftn67I1fkbMa5
 github.com/dgryski/go-farm v0.0.0-20240924180020-3414d57e47da/go.mod h1:SqUrOPUnsFjfmXRMNPybcSiG0BgUW2AuFH8PAnS2iTw=
 github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
 github.com/dustin/go-humanize v1.0.1/go.mod h1:Mu1zIs6XwVuF/gI1OepvI0qD18qycQx+mFykh5fBlto=
-github.com/feedmepos/ristretto/v2 v2.2.1-feedme.3 h1:qDIoP0moIoq9YxIwyOs1D3NNXncuSqwlkeIx4bVKEyU=
-github.com/feedmepos/ristretto/v2 v2.2.1-feedme.3/go.mod h1:BMIv3zZ4NN/BHpAwHvzq5lR2hHexpnLZFnKuOq70obs=
+github.com/feedmepos/ristretto/v2 v2.2.1-feedme.3.0.20261229061052-7766c91dffb3 h1:abmY9uQgFFAgD10DlJ3GbWM/TlJqPKC0DMzvMBh5ASY=
+github.com/feedmepos/ristretto/v2 v2.2.1-feedme.3.0.20261229061052-7766c91dffb3/go.mod h1:BMIv3zZ4NN/BHpAwHvzq5lR2hHexpnLZFnKuOq70obs=
 github.com/go-logr/logr v1.2.2/go.mod h1:jdQByPbusPIv2/zmleS9BjJVeZ6kBagPoEUsqbVz/1A=
 github.com/go-logr/logr v1.4.3 h1:CjnDlHq8ikf6E492q6eKboGOC0T8CDaOvkHCIg8idEI=
 github.com/go-logr/logr v1.4.3/go.mod h1:9T104GzyrTigFIr8wt5mBrctHMim0Nb2HLGrmQ40KvY=

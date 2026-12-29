@@ -234,7 +234,7 @@ func (s *levelsController) dropTree() (int, error) {
 	for _, l := range s.levels {
 		l.Lock()
 		l.totalSize = 0
-		l.tables = l.tables[:0]
+		l.tables = nil // Do not keep the deleted tables alive in the backing array.
 		l.Unlock()
 	}
 	for _, table := range all {

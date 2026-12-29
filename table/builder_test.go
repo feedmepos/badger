@@ -87,7 +87,7 @@ func TestTableIndex(t *testing.T) {
 			opt := tt.opts
 			builder := NewTableBuilder(opt)
 			defer builder.Close()
-			filename := fmt.Sprintf("%s%c%d.sst", os.TempDir(), os.PathSeparator, rand.Uint32())
+			filename := newTableFilename(t)
 
 			blockFirstKeys := make([][]byte, 0)
 			blockCount := 0
@@ -239,6 +239,7 @@ func TestBloomfilter(t *testing.T) {
 		require.Equal(t, withBlooms, tab.hasBloomFilter)
 		// Forward iteration
 		it := tab.NewIterator(0)
+		defer it.Close()
 		c := 0
 		for it.Rewind(); it.Valid(); it.Next() {
 			c++
@@ -249,6 +250,7 @@ func TestBloomfilter(t *testing.T) {
 
 		// Backward iteration
 		it = tab.NewIterator(REVERSED)
+		defer it.Close()
 		c = 0
 		for it.Rewind(); it.Valid(); it.Next() {
 			c++

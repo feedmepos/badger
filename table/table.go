@@ -159,11 +159,22 @@ func (t *Table) DecrRef() error {
 		for i := 0; i < t.offsetsLength(); i++ {
 			t.opt.BlockCache.Del(t.blockCacheKey(i))
 		}
+		t._index = nil // It points into the file's mapping, which Delete removes.
 		if err := t.Delete(); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// Close unmaps and closes the file, without deleting it. The table cannot be used after this.
+func (t *Table) Close(maxSz int64) error {
+	if t.Fd != nil {
+		// It points into the file's mapping. The Go heap can grow into that address range once it is
+		// unmapped, and the garbage collector does not accept a pointer into it.
+		t._index = nil
+	}
+	return t.MmapFile.Close(maxSz)
 }
 
 // BlockEvictHandler is used to reuse the byte slice stored in the block on cache eviction.
@@ -274,9 +285,9 @@ func syncAndOpenTable(mf *z.MmapFile, opts Options) (*Table, error) {
 // discardFile unmaps, closes and removes mf. Unlike MmapFile.Close it does not
 // sync, and unlike MmapFile.Delete it carries on when a step fails.
 func discardFile(mf *z.MmapFile) error {
-	unmapErr := z.Munmap(mf.Data)
-	mf.Data = nil
-	return errors.Join(unmapErr, mf.Fd.Close(), os.Remove(mf.Fd.Name()))
+	data := mf.Data
+	mf.Data = nil // Before the unmap: the Go heap can grow into the range right after it.
+	return errors.Join(z.Munmap(data), mf.Fd.Close(), os.Remove(mf.Fd.Name()))
 }
 
 // OpenTable assumes file has only one table and opens it. Takes ownership of fd upon function

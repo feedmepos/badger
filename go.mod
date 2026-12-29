@@ -7,7 +7,7 @@ toolchain go1.24.4
 require (
 	github.com/cespare/xxhash/v2 v2.3.0
 	github.com/dustin/go-humanize v1.0.1
-	github.com/feedmepos/ristretto/v2 v2.2.1-feedme.3
+	github.com/feedmepos/ristretto/v2 v2.2.1-feedme.3.0.20261229061052-7766c91dffb3
 	github.com/google/flatbuffers v25.2.10+incompatible
 	github.com/klauspost/compress v1.18.0
 	github.com/spf13/cobra v1.9.1

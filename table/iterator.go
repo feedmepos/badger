@@ -113,6 +113,9 @@ func (itr *blockIterator) Error() error {
 
 func (itr *blockIterator) Close() {
 	itr.block.decrRef()
+	// Without compression and encryption, these point into the table's mapping, which can go away as
+	// soon as this iterator gives up its reference to the table.
+	itr.block, itr.data, itr.baseKey, itr.val, itr.entryOffsets = nil, nil, nil, nil, nil
 }
 
 var (

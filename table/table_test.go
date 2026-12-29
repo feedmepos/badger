@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -53,13 +54,22 @@ func buildTestTable(t *testing.T, prefix string, n int, opts Options) *Table {
 	return buildTable(t, keyValues, opts)
 }
 
+var lastTableID atomic.Uint64
+
+// newTableFilename returns the file name of a table with a new ID, in a directory of its own. A random
+// number as the ID is not safe: a 32-bit int cannot hold every uint32, and tests that seed the
+// generator with the current second can draw a name that is already in use.
+func newTableFilename(tb testing.TB) string {
+	return NewFilename(lastTableID.Add(1), tb.TempDir())
+}
+
 // keyValues is n by 2 where n is number of pairs.
 func buildTable(t *testing.T, keyValues [][]string, opts Options) *Table {
 	b := NewTableBuilder(opts)
 	defer b.Close()
 	// TODO: Add test for file garbage collection here. No files should be left after the tests here.
 
-	filename := fmt.Sprintf("%s%s%d.sst", os.TempDir(), string(os.PathSeparator), rand.Uint32())
+	filename := newTableFilename(t)
 
 	sort.Slice(keyValues, func(i, j int) bool {
 		return keyValues[i][0] < keyValues[j][0]
@@ -644,12 +654,13 @@ func TestTableBigValues(t *testing.T) {
 		builder.Add(key, vs, 0)
 	}
 
-	filename := fmt.Sprintf("%s%s%d.sst", os.TempDir(), string(os.PathSeparator), rand.Uint32())
+	filename := newTableFilename(t)
 	tbl, err := CreateTable(filename, builder)
 	require.NoError(t, err, "unable to open table")
 	defer func() { require.NoError(t, tbl.DecrRef()) }()
 
 	itr := tbl.NewIterator(0)
+	defer itr.Close()
 	require.True(t, itr.Valid())
 
 	count := 0
@@ -754,7 +765,7 @@ func BenchmarkReadMerged(b *testing.B) {
 	require.NoError(b, err)
 
 	for i := 0; i < m; i++ {
-		filename := fmt.Sprintf("%s%s%d.sst", os.TempDir(), string(os.PathSeparator), rand.Uint32())
+		filename := newTableFilename(b)
 		opts := Options{Compression: options.ZSTD, BlockSize: 4 * 1024, BloomFalsePositive: 0.01}
 		opts.BlockCache = cache
 		builder := NewTableBuilder(opts)
@@ -848,7 +859,7 @@ func getTableForBenchmarks(b *testing.B, count int, cache *ristretto.Cache[[]byt
 	opts.BlockCache = cache
 	builder := NewTableBuilder(opts)
 	defer builder.Close()
-	filename := fmt.Sprintf("%s%s%d.sst", os.TempDir(), string(os.PathSeparator), rand.Uint32())
+	filename := newTableFilename(b)
 	for i := 0; i < count; i++ {
 		k := fmt.Sprintf("%016x", i)
 		v := fmt.Sprintf("%d", i)
@@ -887,12 +898,13 @@ func TestMaxVersion(t *testing.T) {
 	b := NewTableBuilder(opt)
 	defer b.Close()
 
-	filename := fmt.Sprintf("%s%s%d.sst", os.TempDir(), string(os.PathSeparator), rand.Uint32())
+	filename := newTableFilename(t)
 	N := 1000
 	for i := 0; i < N; i++ {
 		b.Add(y.KeyWithTs([]byte(fmt.Sprintf("foo:%d", i)), uint64(i+1)), y.ValueStruct{}, 0)
 	}
 	table, err := CreateTable(filename, b)
 	require.NoError(t, err)
+	defer func() { require.NoError(t, table.DecrRef()) }()
 	require.Equal(t, N, int(table.MaxVersion()))
 }
