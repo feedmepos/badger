@@ -266,10 +266,28 @@ func CreateTable(fname string, builder *Builder) (*Table, error) {
 
 	written := bd.Copy(mf.Data)
 	y.AssertTrue(written == len(mf.Data))
-	if err := z.Msync(mf.Data); err != nil {
-		return nil, y.Wrapf(err, "while calling msync on %s", fname)
+	return syncAndOpenTable(mf, *builder.opts)
+}
+
+// syncAndOpenTable opens a table that has just been written to mf. If the table
+// cannot be synced, its file is removed: callers retry with a new file.
+func syncAndOpenTable(mf *z.MmapFile, opts Options) (*Table, error) {
+	// The table must be on the disk before the MANIFEST lists it, and before the
+	// tables or the WAL it replaces are deleted. Msync does not wait for the disk
+	// on Windows.
+	if err := mf.Sync(); err != nil {
+		err = y.Wrapf(err, "while syncing %s", mf.Fd.Name())
+		return nil, errors.Join(err, discardFile(mf))
 	}
-	return OpenTable(mf, *builder.opts)
+	return OpenTable(mf, opts)
+}
+
+// discardFile unmaps, closes and removes mf. Unlike MmapFile.Close it does not
+// sync, and unlike MmapFile.Delete it carries on when a step fails.
+func discardFile(mf *z.MmapFile) error {
+	data := mf.Data
+	mf.Data = nil // Before the unmap: the Go heap can grow into the range right after it.
+	return errors.Join(z.Munmap(data), mf.Fd.Close(), os.Remove(mf.Fd.Name()))
 }
 
 // OpenTable assumes file has only one table and opens it. Takes ownership of fd upon function
